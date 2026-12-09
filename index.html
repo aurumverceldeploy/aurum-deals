@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURUM — Luxury Price Comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#08080A',
+            charcoal: '#121216',
+            surface: '#16161B',
+            gold: {
+              light: '#F3DC96',
+              DEFAULT: '#D4AF37',
+              mid: '#B8922E',
+              dark: '#8C6B1F',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #08080A;
+      color: #F4F1EA;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Glossy Obsidian Black + Luminous Champagne Gold Sheen Background */
+    .matte-luxury-bg {
+      background-color: #060608;
+      background-image:
+        radial-gradient(ellipse 65% 48% at 18% 6%, rgba(245, 210, 108, 0.24) 0%, rgba(212, 175, 55, 0.08) 38%, transparent 70%),
+        radial-gradient(ellipse 55% 42% at 84% 14%, rgba(232, 192, 82, 0.18) 0%, rgba(212, 175, 55, 0.05) 42%, transparent 72%),
+        radial-gradient(ellipse 75% 45% at 50% 45%, rgba(255, 226, 138, 0.07) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 50% at 50% 98%, rgba(212, 175, 55, 0.15) 0%, transparent 68%),
+        linear-gradient(135deg, #070709 0%, #14120E 36%, #0A0A0D 68%, #16130C 100%);
+      position: relative;
+    }
+
+    /* Subtle animated glossy light-sheen sweep across background */
+    .matte-luxury-bg::before {
+      content: "";
+      position: fixed;
+      inset: -30%;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 232, 160, 0.045) 47%,
+        rgba(255, 244, 200, 0.09) 50%,
+        rgba(212, 175, 55, 0.04) 53%,
+        transparent 65%
+      );
+      animation: bgSheen 9s ease-in-out infinite alternate;
+    }
+
+    /* Soft ambient gold sparkle glints */
+    .matte-luxury-bg::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255, 236, 175, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 78% 16%, rgba(245, 214, 120, 0.85), transparent),
+        radial-gradient(2px 2px at 46% 11%, rgba(255, 245, 210, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 88% 42%, rgba(245, 214, 120, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 24% 64%, rgba(255, 236, 175, 0.7), transparent),
+        radial-gradient(2px 2px at 66% 78%, rgba(245, 214, 120, 0.8), transparent);
+      animation: twinkle 5.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgSheen {
+      0% { transform: translateX(-14%) translateY(-4%); }
+      100% { transform: translateX(14%) translateY(4%); }
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.28; }
+      100% { opacity: 0.65; }
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Glossy Black-Glass Card with Specular Gold Rim */
+    .luxe-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 238, 185, 0.06) 0%, rgba(255, 255, 255, 0.015) 26%, transparent 55%),
+        linear-gradient(160deg, rgba(26, 25, 31, 0.88) 0%, rgba(12, 12, 16, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 195, 92, 0.3);
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.62),
+        0 0 24px rgba(212, 175, 55, 0.06),
+        inset 0 1px 0 rgba(255, 240, 190, 0.22);
+      transition: border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .luxe-card:hover {
+      border-color: rgba(245, 212, 114, 0.58);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 36px rgba(212, 175, 55, 0.16),
+        inset 0 1px 0 rgba(255, 245, 205, 0.34);
+    }
+
+    /* VIP Best Price Card — Polished Gold Specular Glow */
+    .vip-gold-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(125deg, rgba(255, 240, 188, 0.14) 0%, rgba(212, 175, 55, 0.05) 24%, transparent 52%),
+        radial-gradient(ellipse 85% 75% at 98% 0%, rgba(245, 208, 102, 0.26) 0%, transparent 62%),
+        linear-gradient(145deg, rgba(32, 28, 20, 0.94) 0%, rgba(14, 14, 18, 0.96) 60%, rgba(24, 21, 14, 0.95) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(243, 212, 120, 0.62);
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.72),
+        0 0 48px rgba(212, 175, 55, 0.2),
+        inset 0 1px 1px rgba(255, 246, 210, 0.38);
+    }
+
+    /* Shimmering Polished Gold Button */
+    .btn-gold {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(110deg, #E2BC52 0%, #FFF0B3 28%, #D4AF37 54%, #F7DF8E 78%, #B28822 100%);
+      background-size: 200% auto;
+      color: #09090B;
+      font-weight: 600;
+      box-shadow:
+        0 8px 26px rgba(212, 175, 55, 0.36),
+        0 0 18px rgba(245, 212, 114, 0.22),
+        inset 0 1px 0 rgba(255, 252, 238, 0.75);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background-position 0.5s ease;
+    }
+
+    .btn-gold:hover {
+      background-position: right center;
+      transform: translateY(-1px);
+      box-shadow:
+        0 12px 32px rgba(212, 175, 55, 0.48),
+        0 0 26px rgba(255, 232, 150, 0.35),
+        inset 0 1px 0 rgba(255, 255, 245, 0.9);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    .btn-ghost-gold {
+      background: linear-gradient(135deg, rgba(245, 212, 114, 0.14) 0%, rgba(212, 175, 55, 0.06) 100%);
+      border: 1px solid rgba(232, 195, 92, 0.38);
+      color: #F3DC96;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 200, 0.16);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-ghost-gold:hover {
+      background: linear-gradient(135deg, rgba(245, 212, 114, 0.24) 0%, rgba(212, 175, 55, 0.12) 100%);
+      border-color: rgba(250, 224, 140, 0.68);
+      color: #FFF4CC;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.2), inset 0 1px 0 rgba(255, 248, 220, 0.3);
+    }
+
+    /* Animated Metallic Gold Shimmer Headline Text */
+    .text-gold-gradient {
+      background: linear-gradient(110deg, #D4AF37 0%, #FFF3C4 28%, #E5C158 50%, #FFF3C4 72%, #B88E26 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: goldShimmer 5.5s linear infinite;
+    }
+
+    /* Search Bar Glossy Gold Aura */
+    .search-shell {
+      background: linear-gradient(135deg, rgba(30, 28, 22, 0.85) 0%, rgba(14, 14, 18, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(240, 206, 108, 0.45);
+      box-shadow:
+        0 16px 44px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(212, 175, 55, 0.14),
+        inset 0 1px 0 rgba(255, 242, 195, 0.24);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .search-shell:focus-within {
+      border-color: rgba(252, 228, 150, 0.85);
+      box-shadow:
+        0 20px 52px rgba(0, 0, 0, 0.7),
+        0 0 42px rgba(232, 192, 82, 0.28),
+        inset 0 1px 0 rgba(255, 248, 220, 0.38);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Entrance Animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.08s; opacity: 0; }
+    .delay-2 { animation-delay: 0.16s; opacity: 0; }
+    .delay-3 { animation-delay: 0.24s; opacity: 0; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0B0E; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.5); }
+  </style>
+</head>
+<body class="matte-luxury-bg antialiased selection:bg-gold/30 selection:text-gold-light">
+  <div class="content-layer flex flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-gold/15 bg-obsidian/80 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <button id="brandResetBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-light/25 via-gold/15 to-transparent border border-gold/40 flex items-center justify-center shadow-lg shadow-gold/10 group-hover:border-gold/70 transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L21 9.5L12 22L3 9.5L12 2Z" stroke="#E8CA6C" stroke-width="1.6" fill="rgba(212,175,55,0.18)" />
+              <path d="M12 2V22M3 9.5H21" stroke="#D4AF37" stroke-width="1.2" opacity="0.65" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-serif text-lg sm:text-xl tracking-[0.18em] font-semibold text-gold-gradient leading-none">AURUM</div>
+            <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 mt-0.5">Price Intelligence</div>
+          </div>
+        </button>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="dataModeBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-zinc-900/90 border border-gold/20 text-zinc-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+            Demo Preview
+          </span>
+
+          <button id="openWatchlistBtn" type="button" class="btn-ghost-gold inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Saved</span>
+            <span id="watchlistCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-gold/20 text-gold-light tabular-nums">0</span>
+          </button>
+
+          <button id="openApiModalBtn" type="button" class="btn-ghost-gold inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium">
+            <i data-lucide="link-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Affiliate &amp; API</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16">
+
+      <!-- Luxury Hero + Search -->
+      <section class="text-center max-w-3xl mx-auto animate-fade-up">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/10 border border-gold/25 text-gold-light text-xs tracking-wider uppercase mb-5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Instant Cross-App Price Finder
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-zinc-100 leading-tight">
+          Discover the <span class="text-gold-gradient italic">Best Price</span> Across Every App
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
+          Search anything A to Z — mobiles, groceries, medicines, bath essentials, car accessories, stationery, innerwear or laptops across India&apos;s top apps.
+        </p>
+
+        <!-- Search Form -->
+        <form id="searchForm" class="mt-7 search-shell rounded-2xl p-2 flex items-center gap-2">
+          <div class="pl-3 text-gold/80 flex items-center">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search A to Z — iPhone, Dolo 650, Toothbrush, Pen, Car Mount, Backpack..."
+            class="w-full bg-transparent text-sm sm:text-base text-zinc-100 placeholder-zinc-500 focus:outline-none py-2.5"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            title="Clear search"
+            class="hidden p-2 text-zinc-400 hover:text-gold-light transition rounded-lg"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button type="submit" class="btn-gold px-4 sm:px-6 py-2.5 rounded-xl text-sm whitespace-nowrap inline-flex items-center gap-1.5">
+            <span>Compare</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Trending Quick Search Chips -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-zinc-500 mr-1">Popular:</span>
+          <div id="quickChipsContainer" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        </div>
+
+        <!-- Customer Trust Micro-Bar -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs text-zinc-400">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold"></i>100% Free — Zero Extra Cost</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-gold"></i>Official Store Checkout &amp; Warranty</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-gold"></i>9+ Top Indian Apps Compared</span>
+        </div>
+      </section>
+
+      <!-- Category Tabs + Sort Bar -->
+      <section class="mt-10 animate-fade-up delay-1">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gold/15">
+          <!-- Categories -->
+          <div id="categoryTabs" class="flex flex-wrap items-center gap-2"></div>
+
+          <!-- Sort Selector -->
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span class="text-xs text-zinc-400 uppercase tracking-wider">Sort by</span>
+            <select id="sortSelect" class="bg-surface border border-gold/25 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold cursor-pointer">
+              <option value="price">Best Affiliate Price</option>
+              <option value="best_overall">Best Overall (Price + 5★)</option>
+              <option value="rating">Top 5★ Ratings</option>
+              <option value="delivery">Fastest Delivery</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Smart Filter Pills + Bank Offer & 10-Min Express Bar -->
+        <div class="mt-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div id="smartFilterPills" class="flex flex-wrap items-center gap-2"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 10-Min Express Toggle -->
+            <button
+              id="expressToggleBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-surface/80 border border-gold/25 text-zinc-300 hover:border-gold/60 hover:text-gold-light transition"
+              title="Show only 10-20 minute quick-commerce apps (Blinkit, Zepto, Instamart)"
+            >
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-gold"></i>
+              <span>10-Min Apps Only</span>
+            </button>
+
+            <!-- Bank Card Offer Selector -->
+            <div class="inline-flex items-center gap-1.5 bg-surface/90 border border-gold/30 rounded-full px-3 py-1">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-gold shrink-0"></i>
+              <select id="bankOfferSelect" class="bg-transparent text-xs text-gold-light focus:outline-none cursor-pointer pr-1">
+                <option value="none" class="bg-obsidian text-zinc-200">No Bank Card Offer</option>
+                <option value="hdfc" class="bg-obsidian text-zinc-200">HDFC Card (10% up to ₹3,000)</option>
+                <option value="icici" class="bg-obsidian text-zinc-200">ICICI Card (10% up to ₹2,500)</option>
+                <option value="sbi" class="bg-obsidian text-zinc-200">SBI Card (10% up to ₹1,750)</option>
+                <option value="axis" class="bg-obsidian text-zinc-200">Axis Card (5% Unlimited Cashback)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Catalog Strip -->
+        <div id="catalogStrip" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </section>
+
+      <!-- Active Comparison Stage -->
+      <section id="comparisonSection" class="mt-8 space-y-6 animate-fade-up delay-2">
+        <!-- Banner when showing simulated custom search -->
+        <div id="simulatedBanner" class="hidden rounded-2xl px-4 py-3 bg-gold/10 border border-gold/30 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-gold-light">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i>
+            <span id="simulatedBannerText">Showing simulated multi-app comparison for your custom search.</span>
+          </div>
+          <button id="openApiFromBannerBtn" type="button" class="underline decoration-gold/60 hover:text-white font-medium">
+            Connect Live API →
+          </button>
+        </div>
+
+        <!-- Highlighted VIP Best Price Card -->
+        <div id="bestPriceCard" class="vip-gold-card rounded-3xl p-5 sm:p-8"></div>
+
+        <!-- Main Grid: Store Comparison List + Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- All Stores List -->
+          <div class="lg:col-span-7 luxe-card rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl text-zinc-100">All Platforms</h2>
+                <p id="storesSubtitle" class="text-xs text-zinc-400 mt-0.5">Sorted from lowest to highest total price</p>
+              </div>
+              <span id="storeCountPill" class="px-3 py-1 rounded-full text-xs bg-zinc-900 border border-gold/20 text-gold-light tabular-nums">0 apps</span>
+            </div>
+            <div id="storeListContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Visual Chart + Price Insights -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="luxe-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-serif text-lg sm:text-xl text-zinc-100">Price Breakdown</h3>
+                  <p class="text-xs text-zinc-400">Gold bar marks the lowest price</p>
+                </div>
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-gold"></i>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="priceChart"></canvas>
+              </div>
+            </div>
+
+            <!-- 10-Min Express vs E-Commerce Snapshot -->
+            <div class="luxe-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg text-zinc-100 flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-gold"></i>
+                  10-Min Apps vs Standard
+                </h3>
+                <span class="text-[11px] text-gold-light/80">Speed vs Price</span>
+              </div>
+              <div id="expressVsStdContainer" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Quick Insights + 30-Day Low Card -->
+            <div class="luxe-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg text-zinc-100 flex items-center gap-2">
+                  <i data-lucide="gem" class="w-4 h-4 text-gold"></i>
+                  Deal Intelligence
+                </h3>
+                <span id="priceTrendBadge" class="px-2.5 py-0.5 rounded-full text-[11px] bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">30-Day Low</span>
+              </div>
+              <div id="insightsContainer" class="grid grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Customer Confidence Strip: Why Order via AURUM -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="luxe-card rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center text-gold-light shrink-0">
+              <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold text-zinc-100">Always Pay the Lowest Price</h4>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">We scan Amazon, Flipkart, Myntra, Croma, Blinkit, Zepto &amp; more side-by-side so you never overpay on any order.</p>
+            </div>
+          </div>
+
+          <div class="luxe-card rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center text-gold-light shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold text-zinc-100">Direct Official App Checkout</h4>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Every link takes you straight to the official store or app — same genuine product, brand warranty, and easy returns.</p>
+            </div>
+          </div>
+
+          <div class="luxe-card rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center text-gold-light shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold text-zinc-100">100% Free for Shoppers</h4>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">No subscription fees or hidden markup. Ordering via our verified links keeps AURUM free while giving you the best deal.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AURUM Signature Price Promise Banner -->
+        <div class="vip-gold-card rounded-3xl p-6 sm:p-8 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/15 border border-gold/45 text-gold-light text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            The AURUM Promise
+          </div>
+          <p class="font-serif text-lg sm:text-2xl text-zinc-100 max-w-2xl mx-auto leading-relaxed">
+            &ldquo;This is the <span class="text-gold-gradient italic">best price</span> we are offering you because you are on our website. It is a promise from us to you.&rdquo;
+          </p>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-2.5 max-w-xl mx-auto">
+            Every verified link routes straight to the official store checkout at the lowest tracked price — with full brand warranty and zero extra markup.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gold/15 bg-obsidian/70 py-6 mt-auto">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 text-center sm:text-left">
+        <div class="flex items-center gap-2">
+          <span class="font-serif tracking-[0.16em] text-gold/80">AURUM</span>
+          <span>•</span>
+          <span>Verified Cross-App Price Finder</span>
+        </div>
+        <div>100% free for shoppers. When you order through our verified store links, we may earn a small partner commission at zero extra cost to you.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Watchlist Modal -->
+  <div id="watchlistModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxe-card rounded-3xl max-w-lg w-full p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-gold/15">
+        <div>
+          <h3 class="font-serif text-xl text-gold-light">Saved Best Deals</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Products you bookmarked for quick tracking</p>
+        </div>
+        <button id="closeWatchlistBtn" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="watchlistBody" class="mt-4 space-y-3 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Price Alert Modal -->
+  <div id="alertModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxe-card rounded-3xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-gold/15">
+        <h3 class="font-serif text-xl text-gold-light flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-5 h-5 text-gold"></i>
+          Set Price Drop Alert
+        </h3>
+        <button id="closeAlertModalBtn" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="alertForm" class="mt-4 space-y-4">
+        <div>
+          <div id="alertProductName" class="text-sm font-medium text-zinc-200"></div>
+          <div id="alertCurrentBest" class="text-xs text-zinc-400 mt-0.5"></div>
+        </div>
+        <div>
+          <label for="alertTargetInput" class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Notify me when price drops below (₹)</label>
+          <input id="alertTargetInput" type="number" min="1" required class="w-full bg-obsidian border border-gold/30 rounded-xl px-4 py-2.5 text-zinc-100 focus:outline-none focus:border-gold tabular-nums" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelAlertBtn" type="button" class="btn-ghost-gold px-4 py-2 rounded-xl text-sm">Cancel</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-sm">Activate Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Affiliate & Live API Setup Modal -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxe-card rounded-3xl max-w-lg w-full p-6 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gold/15">
+        <h3 class="font-serif text-xl text-gold-light flex items-center gap-2">
+          <i data-lucide="link-2" class="w-5 h-5 text-gold"></i>
+          Partner Affiliate &amp; Live API
+        </h3>
+        <button id="closeApiModalBtn" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mt-4 flex items-center gap-2">
+        <button id="tabAffiliateBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-gold/20 border border-gold/55 text-gold-light">My Affiliate Links</button>
+        <button id="tabLiveApiBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-obsidian border border-zinc-800 text-zinc-400 hover:text-zinc-200">Live Price API</button>
+      </div>
+
+      <!-- Tab 1: Affiliate IDs -->
+      <form id="affiliateForm" class="mt-4 space-y-3.5">
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Enter your affiliate tracking IDs below. Every <span class="text-gold-light">"Claim Best Price"</span> and <span class="text-gold-light">"Order Now"</span> button on this site automatically attaches your ID so you earn commission on every order.
+        </p>
+        <div>
+          <label for="affAmazonInput" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Amazon Associates Tag (India)</label>
+          <input id="affAmazonInput" type="text" placeholder="e.g. aurumdeals-21" class="w-full bg-obsidian border border-gold/25 rounded-xl px-3.5 py-2 text-sm text-zinc-100 focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label for="affFlipkartInput" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Flipkart Affiliate ID</label>
+          <input id="affFlipkartInput" type="text" placeholder="e.g. aurumflip01" class="w-full bg-obsidian border border-gold/25 rounded-xl px-3.5 py-2 text-sm text-zinc-100 focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label for="affUniversalInput" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Universal Partner Tag (Myntra, Croma, Blinkit, Zepto, etc.)</label>
+          <input id="affUniversalInput" type="text" placeholder="e.g. aurum_partner" class="w-full bg-obsidian border border-gold/25 rounded-xl px-3.5 py-2 text-sm text-zinc-100 focus:outline-none focus:border-gold" />
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian/90 border border-gold/15 text-[11px] text-zinc-400 break-all">
+          <span class="text-gold-light font-medium block mb-0.5">Live Tracked Link Preview:</span>
+          <span id="affiliateLinkPreview">https://www.amazon.in/s?k=iPhone+16+Pro&amp;tag=aurumdeals-21</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="submit" class="btn-gold px-4 py-2 rounded-xl text-sm inline-flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            Save My Links
+          </button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Live Price API -->
+      <div id="liveApiPanel" class="hidden mt-4 space-y-3.5">
+        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+          To get <strong class="text-gold-light">100% exact real-time prices</strong> for any A-to-Z product in the world, deploy the included Vercel bundle (<code class="px-1.5 py-0.5 rounded bg-obsidian text-gold-light text-xs">api/prices.js</code>) with your <span class="text-gold-light font-medium">SerpApi</span> key. This frontend automatically calls <code class="px-1.5 py-0.5 rounded bg-obsidian text-gold-light text-xs">/api/prices?q=...</code> when live.
+        </p>
+        <div>
+          <label for="apiEndpointInput" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Live Price Endpoint (Optional Override)</label>
+          <input id="apiEndpointInput" type="url" placeholder="https://your-site.vercel.app/api/prices" class="w-full bg-obsidian border border-gold/25 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-zinc-100 focus:outline-none focus:border-gold" />
+        </div>
+        <pre id="apiCodeSnippet" class="p-3 rounded-2xl bg-obsidian border border-gold/20 text-[11px] text-zinc-300 overflow-x-auto leading-relaxed">// Vercel Serverless Proxy (api/prices.js)
+const url = `https://serpapi.com/search.json?engine=google_shopping&q=${encodeURIComponent(q)}&gl=in&hl=en&api_key=${process.env.SERPAPI_KEY}`;</pre>
+        <div class="flex items-center justify-end gap-2">
+          <button id="saveApiEndpointBtn" type="button" class="btn-ghost-gold px-4 py-2 rounded-xl text-xs sm:text-sm">Save Endpoint</button>
+          <button id="copyApiCodeBtn" type="button" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Snippet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-3 rounded-2xl bg-surface border border-gold/45 shadow-2xl shadow-black/70 flex items-center gap-2.5 text-sm text-zinc-100">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-gold shrink-0"></i>
+      <span id="toastMessage">Done</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SAMPLE INDIAN PRODUCT CATALOG (Modular so live API can replace it)
+    // =========================================================================
+    const PRODUCT_CATALOG = [
+      {
+        id: 'iphone-16-pro',
+        name: 'Apple iPhone 16 Pro (256GB, Desert Titanium)',
+        shortName: 'iPhone 16 Pro',
+        category: 'Mobiles & Laptops',
+        subtitle: '6.3" Super Retina XDR • A18 Pro Chip • 48MP Pro Camera',
+        icon: 'smartphone',
+        listings: [
+          { store: 'Croma', title: 'Apple iPhone 16 Pro 256GB Desert Titanium', price: 117900, mrp: 129900, deliveryText: 'Same Day', deliveryMins: 240, deliveryFee: 0, rating: 4.8, reviews: 612, badge: 'Bank Instant Discount', url: 'https://www.croma.com' },
+          { store: 'Amazon', title: 'iPhone 16 Pro 256 GB: 5G Mobile Phone, Desert Titanium', price: 119900, mrp: 129900, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.7, reviews: 2340, badge: 'Prime Free Delivery', url: 'https://www.amazon.in' },
+          { store: 'Flipkart', title: 'Apple iPhone 16 Pro (Desert Titanium, 256 GB)', price: 120999, mrp: 129900, deliveryText: 'Tomorrow', deliveryMins: 1500, deliveryFee: 0, rating: 4.7, reviews: 3180, badge: 'Assured', url: 'https://www.flipkart.com' },
+          { store: 'Reliance Digital', title: 'Apple iPhone 16 Pro 256GB, Desert Titanium', price: 121900, mrp: 129900, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.6, reviews: 428, badge: 'Store Pickup', url: 'https://www.reliancedigital.in' },
+          { store: 'Blinkit', title: 'Apple iPhone 16 Pro (256GB) - Desert Titanium', price: 124900, mrp: 129900, deliveryText: '14 mins', deliveryMins: 14, deliveryFee: 0, rating: 4.9, reviews: 190, badge: 'Express 14m', url: 'https://blinkit.com' }
+        ]
+      },
+      {
+        id: 'sony-xm5',
+        name: 'Sony WH-1000XM5 Wireless Noise Cancelling Headphones',
+        shortName: 'Sony WH-1000XM5',
+        category: 'Mobiles & Laptops',
+        subtitle: '30-Hr Battery • Industry-Leading ANC • Matte Black',
+        icon: 'headphones',
+        listings: [
+          { store: 'Flipkart', title: 'SONY WH-1000XM5 Bluetooth Headset (Black)', price: 24990, mrp: 34990, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.7, reviews: 1845, badge: 'Lowest Today', url: 'https://www.flipkart.com' },
+          { store: 'Amazon', title: 'Sony WH-1000XM5 Active Noise Cancelling Headphones', price: 25990, mrp: 34990, deliveryText: 'Tomorrow', deliveryMins: 1400, deliveryFee: 0, rating: 4.6, reviews: 5120, badge: 'Prime Delivery', url: 'https://www.amazon.in' },
+          { store: 'Croma', title: 'Sony WH-1000XM5 Over-Ear ANC Headphones', price: 26490, mrp: 34990, deliveryText: 'Same Day', deliveryMins: 300, deliveryFee: 0, rating: 4.8, reviews: 310, badge: 'Free Shipping', url: 'https://www.croma.com' },
+          { store: 'Reliance Digital', title: 'Sony WH-1000XM5 Wireless Headphones Black', price: 27990, mrp: 34990, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.5, reviews: 205, badge: 'EMI Available', url: 'https://www.reliancedigital.in' },
+          { store: 'Zepto', title: 'Sony WH-1000XM5 Wireless ANC Headphones', price: 28490, mrp: 34990, deliveryText: '12 mins', deliveryMins: 12, deliveryFee: 0, rating: 4.8, reviews: 74, badge: 'Superfast 12m', url: 'https://www.zeptonow.com' }
+        ]
+      },
+      {
+        id: 'macbook-air-m3',
+        name: 'Apple MacBook Air 13" M3 (16GB RAM, 512GB SSD)',
+        shortName: 'MacBook Air M3',
+        category: 'Mobiles & Laptops',
+        subtitle: 'Liquid Retina Display • Midnight Finish • 18-Hr Battery',
+        icon: 'laptop',
+        listings: [
+          { store: 'Amazon', title: 'Apple 2024 MacBook Air 13" M3 Chip, 16GB/512GB Midnight', price: 114990, mrp: 134900, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.8, reviews: 1420, badge: 'Prime Deal', url: 'https://www.amazon.in' },
+          { store: 'Reliance Digital', title: 'Apple MacBook Air M3 13-inch (16GB, 512GB)', price: 116900, mrp: 134900, deliveryText: 'Same Day', deliveryMins: 360, deliveryFee: 0, rating: 4.7, reviews: 289, badge: 'Instant Cashback', url: 'https://www.reliancedigital.in' },
+          { store: 'Croma', title: 'Apple MacBook Air M3 13.6" 16GB/512GB Midnight', price: 118490, mrp: 134900, deliveryText: 'Same Day', deliveryMins: 300, deliveryFee: 0, rating: 4.8, reviews: 412, badge: 'Store Warranty', url: 'https://www.croma.com' },
+          { store: 'Flipkart', title: 'Apple MacBook Air Apple M3 (16 GB/512 GB SSD)', price: 119990, mrp: 134900, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 960, badge: 'No-Cost EMI', url: 'https://www.flipkart.com' }
+        ]
+      },
+      {
+        id: 'nike-air-jordan',
+        name: 'Nike Air Jordan 1 Low SE Sneakers (Black / Gold)',
+        shortName: 'Nike Air Jordan 1',
+        category: 'Fashion & Innerwear',
+        subtitle: 'Full-Grain Leather • Air-Sole Cushioning • Unisex',
+        icon: 'footprints',
+        listings: [
+          { store: 'Myntra', title: 'Nike Air Jordan 1 Low SE Men Sneakers', price: 9695, mrp: 11495, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.8, reviews: 1120, badge: 'Coupon Applied', url: 'https://www.myntra.com' },
+          { store: 'Flipkart', title: 'NIKE Air Jordan 1 Low Sneakers For Men', price: 10299, mrp: 11495, deliveryText: '3 Days', deliveryMins: 4320, deliveryFee: 0, rating: 4.5, reviews: 540, badge: 'Assured', url: 'https://www.flipkart.com' },
+          { store: 'Amazon', title: 'Nike Men Air Jordan 1 Low SE Running Shoes', price: 10795, mrp: 11495, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 780, badge: 'Free Returns', url: 'https://www.amazon.in' },
+          { store: 'Meesho', title: 'Air Jordan 1 Low Style Premium Sneakers (Verified)', price: 10990, mrp: 11495, deliveryText: '4 Days', deliveryMins: 5760, deliveryFee: 0, rating: 4.2, reviews: 215, badge: 'Mall Verified', url: 'https://www.meesho.com' }
+        ]
+      },
+      {
+        id: 'fossil-chronograph',
+        name: 'Fossil Neutra Minimalist Chronograph Watch (Black & Gold)',
+        shortName: 'Fossil Chronograph',
+        category: 'Fashion & Innerwear',
+        subtitle: '44mm Stainless Steel • Quartz Chronograph • Water Resistant',
+        icon: 'watch',
+        listings: [
+          { store: 'Myntra', title: 'Fossil Men Neutra Black & Gold Chronograph Watch', price: 7895, mrp: 12995, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 1640, badge: '39% Off', url: 'https://www.myntra.com' },
+          { store: 'Amazon', title: 'Fossil Neutra Chronograph Analog Black Dial Watch', price: 8295, mrp: 12995, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 2890, badge: 'Prime', url: 'https://www.amazon.in' },
+          { store: 'Flipkart', title: 'Fossil FS5381 Neutra Analog Watch - For Men', price: 8699, mrp: 12995, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.5, reviews: 930, badge: '2 Yr Warranty', url: 'https://www.flipkart.com' },
+          { store: 'Meesho', title: 'Fossil Neutra Black Dial Watch (Brand Mall)', price: 9199, mrp: 12995, deliveryText: '4 Days', deliveryMins: 5760, deliveryFee: 0, rating: 4.3, reviews: 140, badge: 'Brand Mall', url: 'https://www.meesho.com' }
+        ]
+      },
+      {
+        id: 'amul-gold-pack',
+        name: 'Amul Gold Full Cream Milk (1L x 6 Pack) + Butter Combo',
+        shortName: 'Amul Gold Pack',
+        category: 'Groceries & Snacks',
+        subtitle: '6% Milk Fat • Fresh Chilled Delivery • Daily Essentials',
+        icon: 'milk',
+        listings: [
+          { store: 'Zepto', title: 'Amul Gold Full Cream Milk 1L (Pack of 6)', price: 396, mrp: 420, deliveryText: '9 mins', deliveryMins: 9, deliveryFee: 0, rating: 4.9, reviews: 8420, badge: 'Super Saver 9m', url: 'https://www.zeptonow.com' },
+          { store: 'Blinkit', title: 'Amul Gold Full Cream Fresh Milk 1L x 6', price: 408, mrp: 420, deliveryText: '11 mins', deliveryMins: 11, deliveryFee: 0, rating: 4.8, reviews: 12100, badge: 'Express 11m', url: 'https://blinkit.com' },
+          { store: 'Swiggy Instamart', title: 'Amul Gold Full Cream Milk (6 x 1 Litre)', price: 414, mrp: 420, deliveryText: '14 mins', deliveryMins: 14, deliveryFee: 15, rating: 4.7, reviews: 6300, badge: 'Fresh Stock', url: 'https://www.swiggy.com/instamart' },
+          { store: 'Amazon', title: 'Amul Gold UHT Milk 1L Pack of 6 (Amazon Fresh)', price: 425, mrp: 450, deliveryText: '2 Hours', deliveryMins: 120, deliveryFee: 0, rating: 4.6, reviews: 4120, badge: 'Fresh Slot', url: 'https://www.amazon.in' }
+        ]
+      },
+      {
+        id: 'india-gate-basmati',
+        name: 'India Gate Classic Basmati Rice (5 kg Aged Pack)',
+        shortName: 'India Gate Basmati 5kg',
+        category: 'Groceries & Snacks',
+        subtitle: '2 Years Aged Extra-Long Grain • Aromatic Premium Grade',
+        icon: 'shopping-bag',
+        listings: [
+          { store: 'Swiggy Instamart', title: 'India Gate Classic Basmati Rice 5 kg', price: 949, mrp: 1185, deliveryText: '13 mins', deliveryMins: 13, deliveryFee: 0, rating: 4.8, reviews: 5210, badge: 'Best Grocery Deal', url: 'https://www.swiggy.com/instamart' },
+          { store: 'Zepto', title: 'India Gate Classic Basmati Rice (5 kg)', price: 975, mrp: 1185, deliveryText: '10 mins', deliveryMins: 10, deliveryFee: 0, rating: 4.8, reviews: 4890, badge: '10m Delivery', url: 'https://www.zeptonow.com' },
+          { store: 'Blinkit', title: 'India Gate Classic Basmati Rice 5kg Bag', price: 989, mrp: 1185, deliveryText: '12 mins', deliveryMins: 12, deliveryFee: 0, rating: 4.7, reviews: 7340, badge: 'Express', url: 'https://blinkit.com' },
+          { store: 'Amazon', title: 'India Gate Basmati Rice Classic, 5kg', price: 1015, mrp: 1185, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 18900, badge: 'Subscribe & Save', url: 'https://www.amazon.in' },
+          { store: 'Flipkart', title: 'INDIA GATE Classic Basmati Rice (Long Grain, 5 kg)', price: 1039, mrp: 1185, deliveryText: 'Tomorrow', deliveryMins: 1500, deliveryFee: 0, rating: 4.5, reviews: 9420, badge: 'Grocery', url: 'https://www.flipkart.com' }
+        ]
+      },
+      {
+        id: 'dolo-650-strip',
+        name: 'Dolo 650mg Paracetamol Tablets (15 Tablets Strip)',
+        shortName: 'Dolo 650mg',
+        category: 'Medicines',
+        subtitle: 'Fever & Pain Relief • Micro Labs • Genuine Pharmacy Stock',
+        icon: 'pill',
+        listings: [
+          { store: 'Tata 1mg', title: 'Dolo 650 Tablet (Strip of 15)', price: 29, mrp: 34, deliveryText: '35 mins', deliveryMins: 35, deliveryFee: 0, rating: 4.9, reviews: 14200, badge: 'Verified Pharmacy', url: 'https://www.1mg.com' },
+          { store: 'PharmEasy', title: 'Dolo 650mg Strip Of 15 Tablets', price: 30, mrp: 34, deliveryText: '45 mins', deliveryMins: 45, deliveryFee: 0, rating: 4.8, reviews: 9800, badge: '20% Off', url: 'https://pharmeasy.in' },
+          { store: 'Blinkit', title: 'Dolo 650mg Tablet (15s)', price: 32, mrp: 34, deliveryText: '10 mins', deliveryMins: 10, deliveryFee: 0, rating: 4.9, reviews: 6400, badge: 'Express 10m', url: 'https://blinkit.com' },
+          { store: 'Apollo Pharmacy', title: 'Dolo 650mg Tablet 15s', price: 33, mrp: 34, deliveryText: '25 mins', deliveryMins: 25, deliveryFee: 0, rating: 4.8, reviews: 5100, badge: 'Apollo Genuine', url: 'https://www.apollopharmacy.in' },
+          { store: 'Netmeds', title: 'Dolo 650 Tablet 15s', price: 31, mrp: 34, deliveryText: 'Same Day', deliveryMins: 240, deliveryFee: 0, rating: 4.7, reviews: 3200, badge: 'Reliance Meds', url: 'https://www.netmeds.com' }
+        ]
+      },
+      {
+        id: 'oral-b-bath-kit',
+        name: 'Oral-B Pro-Health Toothbrush (Pack of 4) + Dove Body Wash',
+        shortName: 'Toothbrush & Bath',
+        category: 'Bath & Grooming',
+        subtitle: 'CrissCross Bristles • Daily Bath & Oral Care Essential',
+        icon: 'sparkles',
+        listings: [
+          { store: 'Zepto', title: 'Oral-B Toothbrush 4s + Dove Bath Essentials', price: 349, mrp: 450, deliveryText: '9 mins', deliveryMins: 9, deliveryFee: 0, rating: 4.8, reviews: 4210, badge: '9m Express', url: 'https://www.zeptonow.com' },
+          { store: 'Blinkit', title: 'Oral-B Pro-Health 4 Pack + Dove Body Wash', price: 359, mrp: 450, deliveryText: '11 mins', deliveryMins: 11, deliveryFee: 0, rating: 4.8, reviews: 5180, badge: '11m Express', url: 'https://blinkit.com' },
+          { store: 'Amazon', title: 'Oral-B Pro-Health Medium Toothbrush + Bath Combo', price: 365, mrp: 450, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.7, reviews: 8920, badge: 'Subscribe & Save', url: 'https://www.amazon.in' },
+          { store: 'Flipkart', title: 'Oral-B Pro-Health & Dove Daily Bath Pack', price: 379, mrp: 450, deliveryText: 'Tomorrow', deliveryMins: 1500, deliveryFee: 0, rating: 4.6, reviews: 3400, badge: 'Assured', url: 'https://www.flipkart.com' }
+        ]
+      },
+      {
+        id: 'jockey-innerwear',
+        name: 'Jockey Super Combed Cotton Trunks / Underwear (Pack of 3)',
+        shortName: 'Jockey Pack of 3',
+        category: 'Fashion & Innerwear',
+        subtitle: '100% Combed Cotton • StayDry • All-Day Comfort',
+        icon: 'shirt',
+        listings: [
+          { store: 'Myntra', title: 'Jockey Men Pack of 3 Solid Cotton Trunks', price: 699, mrp: 897, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.8, reviews: 11400, badge: 'Lowest Price', url: 'https://www.myntra.com' },
+          { store: 'Ajio', title: 'Jockey Combed Cotton Trunks Pack of 3', price: 719, mrp: 897, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 3890, badge: 'Brand Verified', url: 'https://www.ajio.com' },
+          { store: 'Amazon', title: 'Jockey Men Cotton Underwear Pack of 3', price: 749, mrp: 897, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 15200, badge: 'Prime', url: 'https://www.amazon.in' },
+          { store: 'Blinkit', title: 'Jockey Cotton Trunks (Pack of 3)', price: 799, mrp: 897, deliveryText: '12 mins', deliveryMins: 12, deliveryFee: 0, rating: 4.8, reviews: 620, badge: '12m Express', url: 'https://blinkit.com' }
+        ]
+      },
+      {
+        id: 'car-mount-kit',
+        name: 'Portronics Clamp M3 Magnetic Car Phone Holder + Microfiber Kit',
+        shortName: 'Car Mount & Kit',
+        category: 'Car & Bike',
+        subtitle: '360° Rotation • Strong Suction • Dashboard & Windshield',
+        icon: 'car',
+        listings: [
+          { store: 'Amazon', title: 'Portronics Clamp M3 Car Phone Mount + Cleaning Cloth', price: 449, mrp: 999, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 9410, badge: 'Best Seller', url: 'https://www.amazon.in' },
+          { store: 'Flipkart', title: 'Portronics Clamp M3 Car Mobile Holder', price: 469, mrp: 999, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.5, reviews: 5120, badge: 'Assured', url: 'https://www.flipkart.com' },
+          { store: 'Blinkit', title: 'Portronics Car Phone Holder', price: 549, mrp: 999, deliveryText: '13 mins', deliveryMins: 13, deliveryFee: 0, rating: 4.7, reviews: 410, badge: '13m Express', url: 'https://blinkit.com' },
+          { store: 'Meesho', title: 'Universal 360 Car Phone Holder + Cloth', price: 499, mrp: 999, deliveryText: '4 Days', deliveryMins: 5760, deliveryFee: 0, rating: 4.2, reviews: 1850, badge: 'Mall Verified', url: 'https://www.meesho.com' }
+        ]
+      },
+      {
+        id: 'classmate-study-kit',
+        name: 'Classmate A4 Notebooks (6 Pack) + Parker Vector Pen Set',
+        shortName: 'Notebooks & Pen Set',
+        category: 'Study & Office',
+        subtitle: '172 Pages Unruled/Ruled • Smooth Paper • Study Essentials',
+        icon: 'pen-tool',
+        listings: [
+          { store: 'Blinkit', title: 'Classmate A4 Notebook 6s + Parker Pen', price: 429, mrp: 540, deliveryText: '10 mins', deliveryMins: 10, deliveryFee: 0, rating: 4.9, reviews: 3120, badge: '10m Study Drop', url: 'https://blinkit.com' },
+          { store: 'Amazon', title: 'Classmate Longbook A4 (Pack of 6) + Parker Pen', price: 439, mrp: 540, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.8, reviews: 12400, badge: 'Prime', url: 'https://www.amazon.in' },
+          { store: 'Zepto', title: 'Classmate A4 Notebooks 6 Pack + Pen', price: 445, mrp: 540, deliveryText: '11 mins', deliveryMins: 11, deliveryFee: 0, rating: 4.8, reviews: 2180, badge: '11m Express', url: 'https://www.zeptonow.com' },
+          { store: 'Flipkart', title: 'Classmate A4 Register Pack of 6 + Pen', price: 459, mrp: 540, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 6720, badge: 'Assured', url: 'https://www.flipkart.com' }
+        ]
+      },
+      {
+        id: 'american-tourister-bag',
+        name: 'American Tourister Fizz 32L Laptop Backpack (Black)',
+        shortName: 'Travel Backpack 32L',
+        category: 'Travel & Bags',
+        subtitle: 'Water-Resistant • 15.6" Laptop Sleeve • 1-Yr Global Warranty',
+        icon: 'luggage',
+        listings: [
+          { store: 'Flipkart', title: 'American Tourister Fizz 32L Laptop Backpack', price: 1099, mrp: 2300, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 24500, badge: '52% Off', url: 'https://www.flipkart.com' },
+          { store: 'Amazon', title: 'American Tourister 32L Black Travel & Laptop Bag', price: 1149, mrp: 2300, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.6, reviews: 18900, badge: 'Prime', url: 'https://www.amazon.in' },
+          { store: 'Myntra', title: 'American Tourister Unisex Black Backpack 32L', price: 1199, mrp: 2300, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 4210, badge: 'Coupon Off', url: 'https://www.myntra.com' },
+          { store: 'Ajio', title: 'American Tourister Fizz Travel Backpack', price: 1249, mrp: 2300, deliveryText: '3 Days', deliveryMins: 4320, deliveryFee: 0, rating: 4.5, reviews: 1320, badge: 'Original', url: 'https://www.ajio.com' }
+        ]
+      },
+      {
+        id: 'dyson-airwrap',
+        name: 'Dyson Airwrap Multi-Styler Complete Long (Prussian Blue / Copper)',
+        shortName: 'Dyson Airwrap',
+        category: 'Kitchen & Home',
+        subtitle: 'Coanda Airflow • 6 Attachments • No Extreme Heat',
+        icon: 'wind',
+        listings: [
+          { store: 'Croma', title: 'Dyson Airwrap Multi-Styler Complete Long', price: 43900, mrp: 49900, deliveryText: 'Same Day', deliveryMins: 240, deliveryFee: 0, rating: 4.9, reviews: 480, badge: 'Exclusive ₹6K Off', url: 'https://www.croma.com' },
+          { store: 'Amazon', title: 'Dyson Airwrap Multi-Styler Complete Long Hair Styler', price: 45900, mrp: 49900, deliveryText: 'Tomorrow', deliveryMins: 1440, deliveryFee: 0, rating: 4.7, reviews: 1620, badge: 'Prime', url: 'https://www.amazon.in' },
+          { store: 'Reliance Digital', title: 'Dyson Airwrap Complete Long Hair Styler', price: 46900, mrp: 49900, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.7, reviews: 215, badge: '2 Yr Warranty', url: 'https://www.reliancedigital.in' },
+          { store: 'Flipkart', title: 'Dyson Airwrap Multi-Styler Complete Long', price: 47900, mrp: 49900, deliveryText: '2 Days', deliveryMins: 2880, deliveryFee: 0, rating: 4.6, reviews: 730, badge: 'Assured', url: 'https://www.flipkart.com' }
+        ]
+      }
+    ];
+
+    const CATEGORIES = ['All', 'Mobiles & Laptops', 'Groceries & Snacks', 'Medicines', 'Bath & Grooming', 'Fashion & Innerwear', 'Kitchen & Home', 'Car & Bike', 'Study & Office', 'Travel & Bags'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const BANK_OFFERS = {
+      none: { label: 'No Card', pct: 0, cap: 0, minOrder: 0, stores: [] },
+      hdfc: { label: 'HDFC Bank', pct: 0.10, cap: 3000, minOrder: 299, stores: ['Amazon', 'Croma', 'Reliance Digital', 'Myntra', 'Ajio', 'Blinkit', 'Tata 1mg'] },
+      icici: { label: 'ICICI Bank', pct: 0.10, cap: 2500, minOrder: 299, stores: ['Amazon', 'Flipkart', 'Croma', 'Zepto', 'Swiggy Instamart', 'PharmEasy'] },
+      sbi: { label: 'SBI Card', pct: 0.10, cap: 1750, minOrder: 299, stores: ['Flipkart', 'Reliance Digital', 'Myntra', 'Blinkit', 'Zepto', 'Apollo Pharmacy'] },
+      axis: { label: 'Axis Bank', pct: 0.05, cap: 5000, minOrder: 199, stores: ['Flipkart', 'Myntra', 'Ajio', 'Amazon', 'Swiggy Instamart', 'Croma', 'Tata 1mg'] }
+    };
+
+    const QUICK_COMMERCE_STORES = ['Blinkit', 'Zepto', 'Swiggy Instamart', 'Tata 1mg', 'PharmEasy', 'Apollo Pharmacy'];
+
+    let state = {
+      activeCategory: 'All',
+      sortBy: 'price',
+      expressOnly: false,
+      bankOffer: 'none',
+      searchQuery: '',
+      activeProduct: PRODUCT_CATALOG[0],
+      isSimulated: false,
+      isLiveData: false,
+      apiEndpoint: '',
+      watchlist: [],
+      priceAlerts: {},
+      affiliateIds: {
+        amazon: 'aurumdeals-21',
+        flipkart: 'aurumflip01',
+        universal: 'aurum_partner'
+      }
+    };
+
+    let priceChartInstance = null;
+    let toastTimer = null;
+
+    // Load persisted state safely
+    try {
+      const savedWatchlist = JSON.parse(localStorage.getItem('aurum_watchlist') || '[]');
+      if (Array.isArray(savedWatchlist)) state.watchlist = savedWatchlist;
+      const savedAlerts = JSON.parse(localStorage.getItem('aurum_alerts') || '{}');
+      if (savedAlerts && typeof savedAlerts === 'object') state.priceAlerts = savedAlerts;
+      const savedAff = JSON.parse(localStorage.getItem('aurum_affiliate_ids') || 'null');
+      if (savedAff && typeof savedAff === 'object') {
+        state.affiliateIds = { ...state.affiliateIds, ...savedAff };
+      }
+      const savedEndpoint = localStorage.getItem('aurum_api_endpoint');
+      if (savedEndpoint) state.apiEndpoint = savedEndpoint;
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('aurum_watchlist', JSON.stringify(state.watchlist));
+        localStorage.setItem('aurum_alerts', JSON.stringify(state.priceAlerts));
+        localStorage.setItem('aurum_affiliate_ids', JSON.stringify(state.affiliateIds));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    // Automatically routes every store link through the owner's affiliate tracking IDs
+    function buildAffiliateUrl(store, baseUrl, productTitle) {
+      const q = encodeURIComponent(productTitle || state.activeProduct.shortName || '');
+      const amzTag = encodeURIComponent((state.affiliateIds.amazon || 'aurumdeals-21').trim());
+      const flpId = encodeURIComponent((state.affiliateIds.flipkart || 'aurumflip01').trim());
+      const uniId = encodeURIComponent((state.affiliateIds.universal || 'aurum_partner').trim());
+
+      if (baseUrl && baseUrl.includes('http') && state.isLiveData) {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        if (store.toLowerCase().includes('amazon')) return `${baseUrl}${sep}tag=${amzTag}`;
+        if (store.toLowerCase().includes('flipkart')) return `${baseUrl}${sep}affid=${flpId}`;
+        return `${baseUrl}${sep}utm_source=${uniId}&utm_medium=affiliate`;
+      }
+      switch (store) {
+        case 'Amazon':
+          return `https://www.amazon.in/s?k=${q}&tag=${amzTag}`;
+        case 'Flipkart':
+          return `https://www.flipkart.com/search?q=${q}&affid=${flpId}`;
+        case 'Myntra':
+          return `https://www.myntra.com/${q}?utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Ajio':
+          return `https://www.ajio.com/search/?text=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Croma':
+          return `https://www.croma.com/searchB?q=${q}%3Arelevance&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Reliance Digital':
+          return `https://www.reliancedigital.in/search?q=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Meesho':
+          return `https://www.meesho.com/search?q=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Blinkit':
+          return `https://blinkit.com/s/?q=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Zepto':
+          return `https://www.zeptonow.com/search?query=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Swiggy Instamart':
+          return `https://www.swiggy.com/instamart/search?custom_back=true&query=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Tata 1mg':
+          return `https://www.1mg.com/search/all?name=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'PharmEasy':
+          return `https://pharmeasy.in/search/all?name=${q}&utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Apollo Pharmacy':
+          return `https://www.apollopharmacy.in/search-medicines/${q}?utm_source=${uniId}&utm_medium=affiliate`;
+        case 'Netmeds':
+          return `https://www.netmeds.com/catalogsearch/result/${q}/all?utm_source=${uniId}&utm_medium=affiliate`;
+        default:
+          return `${baseUrl}?utm_source=${uniId}&utm_medium=affiliate`;
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS (Formatting, Deterministic Custom Query Simulator)
+    // =========================================================================
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    // Generates a category-aware demo comparison when offline (replaced by exact live SerpApi data when deployed)
+    function buildSimulatedProduct(rawQuery) {
+      const clean = rawQuery.trim();
+      const seed = hashString(clean.toLowerCase());
+      const lower = clean.toLowerCase();
+
+      const isMedicine = /(medicine|tablet|capsule|syrup|dolo|paracetamol|crocin|vitamin|protein|ointment|bandage|inhaler|drop|ORS)/.test(lower);
+      const isBath = /(brush|toothbrush|toothpaste|soap|shampoo|conditioner|body wash|face wash|lotion|razor|deodorant|perfume|towel|bath)/.test(lower);
+      const isGrocery = /(milk|rice|atta|oil|bread|butter|maggi|coffee|tea|biscuit|chocolate|chips|snack|kurkure|lays|paneer|dal|sugar|fruit|egg)/.test(lower);
+      const isStudy = /(pen|paper|notebook|register|book|pencil|marker|stapler|calculator|study|folder|diary|highlighter)/.test(lower);
+      const isCar = /(car|bike|helmet|dashcam|tyre|polish|wiper|charger|seat cover|mount|vacuum)/.test(lower);
+      const isTravel = /(backpack|bag|luggage|suitcase|trolley|duffel|passport|neck pillow|travel)/.test(lower);
+      const isKitchen = /(pan|cooker|bottle|mixer|grinder|kettle|flask|tiffin|knife|plate|kitchen|induction|dyson)/.test(lower);
+      const isFashion = /(underwear|brief|trunk|boxer|bra|panties|socks|vest|shoe|sneaker|shirt|jeans|jacket|kurta|saree|watch|dress|nike|adidas|puma|jockey|tshirt|t-shirt)/.test(lower);
+
+      let category = 'Mobiles & Laptops';
+      let basePrice = 2499 + (seed % 38000);
+      let icon = 'cpu';
+      let storePool = [
+        { store: 'Amazon', deliveryText: 'Tomorrow', deliveryMins: 1440, url: 'https://www.amazon.in' },
+        { store: 'Flipkart', deliveryText: 'Tomorrow', deliveryMins: 1500, url: 'https://www.flipkart.com' },
+        { store: 'Croma', deliveryText: 'Same Day', deliveryMins: 240, url: 'https://www.croma.com' },
+        { store: 'Reliance Digital', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.reliancedigital.in' },
+        { store: 'Blinkit', deliveryText: '15 mins', deliveryMins: 15, url: 'https://blinkit.com' }
+      ];
+
+      if (isMedicine) {
+        category = 'Medicines';
+        basePrice = 35 + (seed % 420);
+        icon = 'pill';
+        storePool = [
+          { store: 'Tata 1mg', deliveryText: '35 mins', deliveryMins: 35, url: 'https://www.1mg.com' },
+          { store: 'PharmEasy', deliveryText: '45 mins', deliveryMins: 45, url: 'https://pharmeasy.in' },
+          { store: 'Blinkit', deliveryText: '10 mins', deliveryMins: 10, url: 'https://blinkit.com' },
+          { store: 'Apollo Pharmacy', deliveryText: '25 mins', deliveryMins: 25, url: 'https://www.apollopharmacy.in' },
+          { store: 'Netmeds', deliveryText: 'Same Day', deliveryMins: 240, url: 'https://www.netmeds.com' }
+        ];
+      } else if (isBath || isGrocery) {
+        category = isBath ? 'Bath & Grooming' : 'Groceries & Snacks';
+        basePrice = 60 + (seed % 460);
+        icon = isBath ? 'sparkles' : 'shopping-bag';
+        storePool = [
+          { store: 'Zepto', deliveryText: '9 mins', deliveryMins: 9, url: 'https://www.zeptonow.com' },
+          { store: 'Blinkit', deliveryText: '11 mins', deliveryMins: 11, url: 'https://blinkit.com' },
+          { store: 'Swiggy Instamart', deliveryText: '14 mins', deliveryMins: 14, url: 'https://www.swiggy.com/instamart' },
+          { store: 'Amazon', deliveryText: '2 Hours', deliveryMins: 120, url: 'https://www.amazon.in' },
+          { store: 'Flipkart', deliveryText: 'Tomorrow', deliveryMins: 1440, url: 'https://www.flipkart.com' }
+        ];
+      } else if (isStudy) {
+        category = 'Study & Office';
+        basePrice = 80 + (seed % 650);
+        icon = 'pen-tool';
+        storePool = [
+          { store: 'Blinkit', deliveryText: '10 mins', deliveryMins: 10, url: 'https://blinkit.com' },
+          { store: 'Zepto', deliveryText: '12 mins', deliveryMins: 12, url: 'https://www.zeptonow.com' },
+          { store: 'Amazon', deliveryText: 'Tomorrow', deliveryMins: 1440, url: 'https://www.amazon.in' },
+          { store: 'Flipkart', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.flipkart.com' }
+        ];
+      } else if (isCar || isKitchen) {
+        category = isCar ? 'Car & Bike' : 'Kitchen & Home';
+        basePrice = 349 + (seed % 3200);
+        icon = isCar ? 'car' : 'utensils';
+        storePool = [
+          { store: 'Amazon', deliveryText: 'Tomorrow', deliveryMins: 1440, url: 'https://www.amazon.in' },
+          { store: 'Flipkart', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.flipkart.com' },
+          { store: 'Blinkit', deliveryText: '14 mins', deliveryMins: 14, url: 'https://blinkit.com' },
+          { store: 'Meesho', deliveryText: '4 Days', deliveryMins: 5760, url: 'https://www.meesho.com' }
+        ];
+      } else if (isFashion || isTravel) {
+        category = isTravel ? 'Travel & Bags' : 'Fashion & Innerwear';
+        basePrice = 399 + (seed % 3500);
+        icon = isTravel ? 'luggage' : 'shirt';
+        storePool = [
+          { store: 'Myntra', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.myntra.com' },
+          { store: 'Ajio', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.ajio.com' },
+          { store: 'Amazon', deliveryText: 'Tomorrow', deliveryMins: 1440, url: 'https://www.amazon.in' },
+          { store: 'Flipkart', deliveryText: '2 Days', deliveryMins: 2880, url: 'https://www.flipkart.com' },
+          { store: 'Blinkit', deliveryText: '14 mins', deliveryMins: 14, url: 'https://blinkit.com' }
+        ];
+      }
+
+      const listings = storePool.map((s, idx) => {
+        const variance = ((seed + idx * 97) % 18) / 100; // 0% to 17%
+        const price = Math.round((basePrice * (1 + variance)) / 10) * 10;
+        const mrp = Math.round((price * 1.18) / 10) * 10;
+        const rating = Number((4.3 + ((seed + idx * 13) % 6) * 0.1).toFixed(1));
+        const reviews = 140 + ((seed + idx * 311) % 3400);
+        return {
+          store: s.store,
+          title: `${clean} — ${s.store} Verified Listing`,
+          price,
+          mrp,
+          deliveryText: s.deliveryText,
+          deliveryMins: s.deliveryMins,
+          deliveryFee: s.deliveryMins <= 15 && price < 300 ? 15 : 0,
+          rating,
+          reviews,
+          badge: s.deliveryMins <= 20 ? `Express ${s.deliveryText}` : 'Free Delivery',
+          url: s.url
+        };
+      });
+
+      return {
+        id: 'custom-' + seed,
+        name: clean,
+        shortName: clean,
+        category,
+        subtitle: `Simulated cross-app comparison across ${listings.length} platforms`,
+        icon: isGrocery ? 'shopping-bag' : isFashion ? 'tag' : 'cpu',
+        listings
+      };
+    }
+
+    function getListingPricing(item) {
+      const baseTotal = item.price + item.deliveryFee;
+      const offer = BANK_OFFERS[state.bankOffer] || BANK_OFFERS.none;
+      let bankDiscount = 0;
+      if (offer.pct > 0 && baseTotal >= offer.minOrder && offer.stores.includes(item.store)) {
+        bankDiscount = Math.min(offer.cap, Math.round(baseTotal * offer.pct));
+      }
+      return {
+        baseTotal,
+        bankDiscount,
+        effectiveTotal: Math.max(0, baseTotal - bankDiscount),
+        bankLabel: bankDiscount > 0 ? offer.label : null
+      };
+    }
+
+    function isQuickCommerce(item) {
+      return QUICK_COMMERCE_STORES.includes(item.store) || item.deliveryMins <= 25;
+    }
+
+    function renderFiveStars(rating) {
+      const full = Math.round(rating);
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= full;
+        html += `<i data-lucide="star" class="w-3.5 h-3.5 ${filled ? 'text-gold fill-gold' : 'text-zinc-600'}"></i>`;
+      }
+      return `<span class="inline-flex items-center gap-0.5 align-middle" aria-label="${rating} out of 5 stars">${html}</span>`;
+    }
+
+    function getSortedListings(listings, sortBy) {
+      const copy = [...listings];
+      if (sortBy === 'price') {
+        copy.sort((a, b) => getListingPricing(a).effectiveTotal - getListingPricing(b).effectiveTotal);
+      } else if (sortBy === 'delivery') {
+        copy.sort((a, b) => a.deliveryMins - b.deliveryMins || getListingPricing(a).effectiveTotal - getListingPricing(b).effectiveTotal);
+      } else if (sortBy === 'rating') {
+        copy.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews || getListingPricing(a).effectiveTotal - getListingPricing(b).effectiveTotal);
+      } else if (sortBy === 'best_overall') {
+        const minP = Math.min(...copy.map(x => getListingPricing(x).effectiveTotal));
+        const maxP = Math.max(...copy.map(x => getListingPricing(x).effectiveTotal));
+        const span = Math.max(1, maxP - minP);
+        const score = (item) => {
+          const eff = getListingPricing(item).effectiveTotal;
+          const priceScore = 1 - ((eff - minP) / span);
+          const ratingScore = (item.rating - 4.0) / 1.0;
+          const speedScore = item.deliveryMins <= 60 ? 1 : item.deliveryMins <= 1440 ? 0.6 : 0.3;
+          return priceScore * 0.5 + ratingScore * 0.35 + speedScore * 0.15;
+        };
+        copy.sort((a, b) => score(b) - score(a));
+      }
+      return copy;
+    }
+
+    function renderSmartFilterPills() {
+      const container = document.getElementById('smartFilterPills');
+      const filters = [
+        { id: 'price', label: 'Best Affiliate Price', icon: 'tag' },
+        { id: 'best_overall', label: 'Best Overall Pick', icon: 'crown' },
+        { id: 'rating', label: 'Top 5★ Rated', icon: 'star' },
+        { id: 'delivery', label: 'Fastest Delivery', icon: 'zap' }
+      ];
+      container.innerHTML = filters.map(f => {
+        const active = state.sortBy === f.id;
+        return `
+          <button
+            type="button"
+            data-smart-filter="${f.id}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+              active
+                ? 'bg-gold text-obsidian shadow-md shadow-gold/25'
+                : 'bg-surface/80 border border-gold/25 text-zinc-300 hover:border-gold/60 hover:text-gold-light'
+            }"
+          >
+            <i data-lucide="${f.icon}" class="w-3.5 h-3.5"></i>
+            <span>${f.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-smart-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sortBy = btn.getAttribute('data-smart-filter');
+          document.getElementById('sortSelect').value = state.sortBy;
+          renderSmartFilterPills();
+          renderComparison();
+        });
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+    function renderQuickChips() {
+      const container = document.getElementById('quickChipsContainer');
+      const featured = ['iPhone 16 Pro', 'Sony WH-1000XM5', 'Nike Air Jordan 1', 'Amul Gold Pack', 'Dyson Airwrap'];
+      container.innerHTML = featured.map(label => `
+        <button type="button" data-quick-query="${label}" class="px-3 py-1 rounded-full bg-surface/90 border border-gold/20 text-zinc-300 hover:border-gold/60 hover:text-gold-light transition">
+          ${label}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-quick-query]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = btn.getAttribute('data-quick-query');
+          document.getElementById('searchInput').value = q;
+          runSearch(q);
+        });
+      });
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+              active
+                ? 'bg-gradient-to-r from-gold-light/25 to-gold/15 border border-gold/60 text-gold-light shadow-md shadow-gold/10'
+                : 'bg-surface/70 border border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-gold/30'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-category]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-category');
+          const filtered = getFilteredCatalog();
+          if (filtered.length && !state.isSimulated && !filtered.some(p => p.id === state.activeProduct.id)) {
+            state.activeProduct = filtered[0];
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredCatalog() {
+      if (state.activeCategory === 'All') return PRODUCT_CATALOG;
+      return PRODUCT_CATALOG.filter(p => p.category === state.activeCategory);
+    }
+
+    function renderCatalogStrip() {
+      const container = document.getElementById('catalogStrip');
+      const items = getFilteredCatalog();
+
+      container.innerHTML = items.map(prod => {
+        const minPrice = Math.min(...prod.listings.map(l => l.price));
+        const isActive = !state.isSimulated && state.activeProduct.id === prod.id;
+        return `
+          <button
+            type="button"
+            data-product-id="${prod.id}"
+            class="text-left p-3 rounded-2xl border transition flex items-center gap-3 ${
+              isActive
+                ? 'bg-gold/15 border-gold/60 shadow-lg shadow-gold/10'
+                : 'bg-surface/75 border-zinc-800/90 hover:border-gold/35 hover:bg-surface'
+            }"
+          >
+            <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center ${
+              isActive ? 'bg-gold/25 text-gold-light border border-gold/40' : 'bg-obsidian text-gold/75 border border-gold/15'
+            }">
+              <i data-lucide="${prod.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-medium text-zinc-100 truncate">${prod.shortName}</div>
+              <div class="text-[11px] text-gold-light/90 tabular-nums mt-0.5">From ${formatINR(minPrice)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-product-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-product-id');
+          const found = PRODUCT_CATALOG.find(p => p.id === id);
+          if (found) {
+            state.activeProduct = found;
+            state.isSimulated = false;
+            state.searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderComparison() {
+      const product = state.activeProduct;
+      const expressListings = product.listings.filter(isQuickCommerce);
+      const activePool = (state.expressOnly && expressListings.length > 0) ? expressListings : product.listings;
+      const expressFallback = state.expressOnly && expressListings.length === 0;
+
+      const byPrice = getSortedListings(activePool, 'price');
+      const sortedForList = getSortedListings(activePool, state.sortBy);
+      const cheapestDeal = byPrice[0];
+      const cheapestPricing = getListingPricing(cheapestDeal);
+      const cheapestTotal = cheapestPricing.effectiveTotal;
+      const bestDeal = sortedForList[0];
+      const bestPricing = getListingPricing(bestDeal);
+      const highestDeal = byPrice[byPrice.length - 1];
+      const bestTotal = bestPricing.effectiveTotal;
+      const highestTotal = getListingPricing(highestDeal).baseTotal;
+      const savings = Math.max(0, highestTotal - bestTotal);
+      const savingsPct = highestTotal > 0 ? Math.round((savings / highestTotal) * 100) : 0;
+
+      const badgeTitles = {
+        price: 'Best Affiliate Price',
+        best_overall: 'Best Overall Top Pick',
+        rating: 'Top 5★ Rated Option',
+        delivery: 'Fastest Express Option'
+      };
+      const spotlightBadge = badgeTitles[state.sortBy] || 'Best Affiliate Price';
+      const isSaved = state.watchlist.some(w => w.id === product.id);
+      const existingAlert = state.priceAlerts[product.id];
+
+      // Simulated banner
+      const simBanner = document.getElementById('simulatedBanner');
+      if (expressFallback) {
+        simBanner.classList.remove('hidden');
+        document.getElementById('simulatedBannerText').textContent =
+          `10-min quick-commerce apps don't carry "${product.shortName}" yet — showing all verified stores instead.`;
+      } else if (state.isSimulated) {
+        simBanner.classList.remove('hidden');
+        document.getElementById('simulatedBannerText').textContent =
+          `Demo preview for "${product.name}" (approximate). Deploy with SerpApi for exact live ₹ prices.`;
+      } else {
+        simBanner.classList.add('hidden');
+      }
+
+      // 1. Render VIP Best Price Card
+      const vipEl = document.getElementById('bestPriceCard');
+      vipEl.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-gold-light/25 to-gold/15 border border-gold/60 text-gold-light text-xs font-semibold tracking-wider uppercase">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                ${spotlightBadge}
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-medium tabular-nums">
+                You Save ${formatINR(savings)} (${savingsPct}%)
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-obsidian/80 border border-zinc-800 text-zinc-400 text-xs">
+                ${product.category}
+              </span>
+            </div>
+
+            <div>
+              <h2 class="font-serif text-2xl sm:text-3xl text-zinc-50 leading-snug">${product.name}</h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">${product.subtitle}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs sm:text-sm text-zinc-300">
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="store" class="w-4 h-4 text-gold"></i>
+                Top Pick on <strong class="text-gold-light font-semibold">${bestDeal.store}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                ${renderFiveStars(bestDeal.rating)}
+                <strong class="text-gold-light">${bestDeal.rating}/5</strong>
+                <span class="text-zinc-500">(${bestDeal.reviews.toLocaleString('en-IN')} reviews)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="truck" class="w-4 h-4 text-gold/80"></i>
+                ${bestDeal.deliveryText} • ${bestDeal.deliveryFee === 0 ? 'Free Delivery' : formatINR(bestDeal.deliveryFee) + ' fee'}
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Price & CTA Block -->
+          <div class="lg:text-right flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-gold/20 lg:pl-8 shrink-0">
+            <div>
+              <div class="text-xs uppercase tracking-[0.18em] text-gold/80">${bestPricing.bankDiscount > 0 ? `Net Price with ${bestPricing.bankLabel}` : 'Lowest Total Price'}</div>
+              <div class="text-3xl sm:text-4xl font-bold text-gold-gradient tabular-nums mt-1">${formatINR(bestTotal)}</div>
+              <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                ${bestPricing.bankDiscount > 0
+                  ? `<span class="text-emerald-300 font-medium">Includes -${formatINR(bestPricing.bankDiscount)} card off</span> • Was ${formatINR(bestPricing.baseTotal)}`
+                  : `Highest elsewhere: <span class="line-through text-zinc-500">${formatINR(highestTotal)}</span>`
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href="${buildAffiliateUrl(bestDeal.store, bestDeal.url, product.shortName)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-gold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2"
+              >
+                <span>Claim Best Price on ${bestDeal.store}</span>
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </a>
+
+              <button id="toggleSaveBtn" type="button" class="btn-ghost-gold px-3.5 py-2.5 rounded-xl text-sm inline-flex items-center gap-1.5" title="Save deal">
+                <i data-lucide="${isSaved ? 'bookmark-check' : 'bookmark'}" class="w-4 h-4"></i>
+                <span>${isSaved ? 'Saved' : 'Save'}</span>
+              </button>
+
+              <button id="openAlertBtn" type="button" class="btn-ghost-gold px-3.5 py-2.5 rounded-xl text-sm inline-flex items-center gap-1.5" title="Set price drop alert">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+                <span>${existingAlert ? formatINR(existingAlert) : 'Alert'}</span>
+              </button>
+            </div>
+            <div class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3 h-3 text-gold/80"></i>
+              Official ${bestDeal.store} checkout • Exact lowest price, zero extra charge
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('toggleSaveBtn').addEventListener('click', () => {
+        const idx = state.watchlist.findIndex(w => w.id === product.id);
+        if (idx >= 0) {
+          state.watchlist.splice(idx, 1);
+          showToast(`Removed "${product.shortName}" from Saved Deals`);
+        } else {
+          state.watchlist.unshift({
+            id: product.id,
+            name: product.name,
+            shortName: product.shortName,
+            bestStore: bestDeal.store,
+            bestPrice: bestTotal,
+            isSimulated: state.isSimulated,
+            productData: product
+          });
+          showToast(`Saved "${product.shortName}" (${formatINR(bestTotal)} on ${bestDeal.store})`);
+        }
+        persistState();
+        updateWatchlistBadge();
+        renderComparison();
+      });
+
+      document.getElementById('openAlertBtn').addEventListener('click', () => {
+        openAlertModal(product, bestTotal);
+      });
+
+      // 2. Render All Stores List
+      const sortLabels = {
+        price: 'Sorted by best verified affiliate price (lowest to highest)',
+        best_overall: 'Ranked by best overall balance of lowest price, 5★ ratings & delivery',
+        delivery: 'Sorted by fastest estimated delivery time',
+        rating: 'Sorted by top 5★ customer ratings & verified reviews'
+      };
+      document.getElementById('storesSubtitle').textContent = sortLabels[state.sortBy];
+      document.getElementById('storeCountPill').textContent = `${sortedForList.length} apps`;
+
+      const listEl = document.getElementById('storeListContainer');
+      listEl.innerHTML = sortedForList.map((item) => {
+        const pricing = getListingPricing(item);
+        const total = pricing.effectiveTotal;
+        const isCheapest = item.store === cheapestDeal.store && total === cheapestTotal;
+        const diff = total - cheapestTotal;
+        const isFastApp = isQuickCommerce(item);
+
+        return `
+          <div class="rounded-2xl p-4 border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isCheapest
+              ? 'bg-gold/10 border-gold/50 shadow-md shadow-gold/5'
+              : 'bg-obsidian/70 border-zinc-800/90 hover:border-gold/30'
+          }">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-sm sm:text-base ${isCheapest ? 'text-gold-light' : 'text-zinc-100'}">${item.store}</span>
+                ${isCheapest
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-gold text-obsidian">Best Price</span>`
+                  : `<span class="px-2 py-0.5 rounded-md text-[11px] bg-zinc-900 border border-zinc-800 text-zinc-400 tabular-nums">+${formatINR(diff)}</span>`
+                }
+                ${isFastApp
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-400/15 border border-amber-400/35 text-amber-300 inline-flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i>${item.deliveryText}</span>`
+                  : `<span class="px-2 py-0.5 rounded-md text-[11px] bg-zinc-900/90 text-zinc-400 border border-zinc-800/80">${item.badge}</span>`
+                }
+                ${pricing.bankDiscount > 0
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 tabular-nums">-${formatINR(pricing.bankDiscount)} ${pricing.bankLabel}</span>`
+                  : ''
+                }
+              </div>
+              <div class="text-xs text-zinc-400 truncate">${item.title}</div>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 pt-0.5">
+                <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-gold/70"></i>${item.deliveryText}</span>
+                <span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="star" class="w-3 h-3 text-gold/80 fill-gold/80"></i>${item.rating} (${item.reviews.toLocaleString('en-IN')})</span>
+                <span>${item.deliveryFee === 0 ? 'Free Shipping' : '+' + formatINR(item.deliveryFee) + ' shipping'}</span>
+              </div>
+            </div>
+
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800/80">
+              <div class="text-left sm:text-right">
+                <div class="text-lg font-bold tabular-nums ${isCheapest ? 'text-gold-light' : 'text-zinc-100'}">${formatINR(total)}</div>
+                <div class="text-[11px] text-zinc-500 line-through tabular-nums">${formatINR(pricing.bankDiscount > 0 ? pricing.baseTotal : item.mrp)}</div>
+              </div>
+              <a
+                href="${buildAffiliateUrl(item.store, item.url, product.shortName)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="${isCheapest ? 'btn-gold' : 'btn-ghost-gold'} px-3.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>${isCheapest ? 'Order Best Deal' : 'Order Now'}</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3A. Render 10-Min Apps vs Standard E-Commerce Comparison
+      const stdListings = getSortedListings(product.listings.filter(l => !isQuickCommerce(l)), 'price');
+      const expListingsSorted = getSortedListings(expressListings, 'price');
+      const bestExp = expListingsSorted[0];
+      const bestStd = stdListings[0];
+
+      document.getElementById('expressVsStdContainer').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-amber-400/25">
+          <div class="text-[11px] uppercase tracking-wider text-amber-300 flex items-center gap-1">
+            <i data-lucide="zap" class="w-3 h-3"></i>
+            10-Min Express
+          </div>
+          ${bestExp
+            ? `<div class="text-lg font-semibold text-zinc-100 tabular-nums mt-1">${formatINR(getListingPricing(bestExp).effectiveTotal)}</div>
+               <div class="text-[11px] text-zinc-400 mt-0.5 truncate">${bestExp.store} • ${bestExp.deliveryText}</div>`
+            : `<div class="text-xs text-zinc-400 mt-2">Not on 10-min apps</div>`
+          }
+        </div>
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/20">
+          <div class="text-[11px] uppercase tracking-wider text-gold-light flex items-center gap-1">
+            <i data-lucide="package" class="w-3 h-3"></i>
+            Standard Apps
+          </div>
+          ${bestStd
+            ? `<div class="text-lg font-semibold text-zinc-100 tabular-nums mt-1">${formatINR(getListingPricing(bestStd).effectiveTotal)}</div>
+               <div class="text-[11px] text-zinc-400 mt-0.5 truncate">${bestStd.store} • ${bestStd.deliveryText}</div>`
+            : `<div class="text-xs text-zinc-400 mt-2">Express only</div>`
+          }
+        </div>
+      `;
+
+      // 3B. Render Deal Intelligence Insights + 30-Day Low
+      const avgPrice = Math.round(byPrice.reduce((acc, i) => acc + getListingPricing(i).effectiveTotal, 0) / byPrice.length);
+      const fastest = getSortedListings(activePool, 'delivery')[0];
+      const topRated = getSortedListings(activePool, 'rating')[0];
+      const thirtyDayLow = Math.min(cheapestTotal, Math.round(cheapestPricing.baseTotal * 0.98));
+      document.getElementById('priceTrendBadge').textContent = cheapestTotal <= thirtyDayLow ? 'At 30-Day Low' : `30d Low: ${formatINR(thirtyDayLow)}`;
+
+      document.getElementById('insightsContainer').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-500">Market Average</div>
+          <div class="text-lg font-semibold text-zinc-100 tabular-nums mt-1">${formatINR(avgPrice)}</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5 tabular-nums">${formatINR(Math.max(0, avgPrice - cheapestTotal))} below avg</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-500">30-Day Low</div>
+          <div class="text-lg font-semibold text-gold-light tabular-nums mt-1">${formatINR(thirtyDayLow)}</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">${cheapestTotal <= thirtyDayLow ? 'Best time to buy' : 'Price drop active'}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-500">Fastest App</div>
+          <div class="text-sm font-semibold text-zinc-100 mt-1 truncate">${fastest.store}</div>
+          <div class="text-[11px] text-gold-light/85 mt-0.5">${fastest.deliveryText}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-500">Highest Rated</div>
+          <div class="text-sm font-semibold text-zinc-100 mt-1 truncate">${topRated.store}</div>
+          <div class="text-[11px] text-gold-light/85 mt-0.5 tabular-nums">★ ${topRated.rating} / 5.0</div>
+        </div>
+      `;
+
+      // 4. Render / Update Chart.js Bar Chart
+      renderPriceChart(byPrice, cheapestTotal);
+
+      // Refresh Lucide icons
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPriceChart(sortedByPrice, bestTotal) {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      const labels = sortedByPrice.map(i => i.store);
+      const totals = sortedByPrice.map(i => getListingPricing(i).effectiveTotal);
+
+      const bgColors = totals.map((val, idx) =>
+        idx === 0 ? 'rgba(212, 175, 55, 0.92)' : 'rgba(68, 68, 82, 0.78)'
+      );
+      const borderColors = totals.map((val, idx) =>
+        idx === 0 ? '#F3DC96' : 'rgba(161, 161, 178, 0.35)'
+      );
+
+      if (priceChartInstance) {
+        priceChartInstance.destroy();
+      }
+
+      const minVal = Math.min(...totals);
+      const maxVal = Math.max(...totals);
+      const suggestedMin = Math.max(0, Math.floor(minVal * 0.85));
+
+      priceChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Total Price (₹)',
+            data: totals,
+            backgroundColor: bgColors,
+            borderColor: borderColors,
+            borderWidth: 1.2,
+            borderRadius: 10,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#121216',
+              titleColor: '#F3DC96',
+              bodyColor: '#F4F1EA',
+              borderColor: 'rgba(212, 175, 55, 0.45)',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (ctxItem) => {
+                  const val = ctxItem.raw;
+                  const diff = val - bestTotal;
+                  return diff === 0
+                    ? ` ${formatINR(val)} (Best Price)`
+                    : ` ${formatINR(val)} (+${formatINR(diff)})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#A1A1AA', font: { size: 11, family: 'Inter' } }
+            },
+            y: {
+              suggestedMin,
+              suggestedMax: Math.ceil(maxVal * 1.03),
+              grid: { color: 'rgba(212, 175, 55, 0.08)' },
+              ticks: {
+                color: '#71717A',
+                font: { size: 11, family: 'Inter' },
+                callback: (v) => '₹' + Number(v).toLocaleString('en-IN')
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateWatchlistBadge() {
+      document.getElementById('watchlistCountBadge').textContent = state.watchlist.length;
+    }
+
+    function renderWatchlistModal() {
+      const body = document.getElementById('watchlistBody');
+      if (!state.watchlist.length) {
+        body.innerHTML = `
+          <div class="py-10 text-center text-sm text-zinc-400">
+            <i data-lucide="bookmark" class="w-8 h-8 text-gold/40 mx-auto mb-2"></i>
+            No saved deals yet. Click <span class="text-gold-light">Save</span> on any product to track it here.
+          </div>
+        `;
+      } else {
+        body.innerHTML = state.watchlist.map(item => `
+          <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-gold/20 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-zinc-100 truncate">${item.name}</div>
+              <div class="text-xs text-gold-light mt-0.5 tabular-nums">${formatINR(item.bestPrice)} on ${item.bestStore}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-open-saved="${item.id}" class="btn-ghost-gold px-3 py-1.5 rounded-xl text-xs">View</button>
+              <button type="button" data-remove-saved="${item.id}" class="p-1.5 rounded-xl text-zinc-500 hover:text-red-400 transition" title="Remove">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('[data-open-saved]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-open-saved');
+            const entry = state.watchlist.find(w => w.id === id);
+            if (entry) {
+              state.activeProduct = entry.productData;
+              state.isSimulated = Boolean(entry.isSimulated);
+              closeModal('watchlistModal');
+              renderAll();
+            }
+          });
+        });
+
+        body.querySelectorAll('[data-remove-saved]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-remove-saved');
+            state.watchlist = state.watchlist.filter(w => w.id !== id);
+            persistState();
+            updateWatchlistBadge();
+            renderWatchlistModal();
+            renderComparison();
+          });
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. SEARCH & INTERACTION HANDLERS
+    // =========================================================================
+    async function fetchLivePricesFromApi(query) {
+      const endpoint = (state.apiEndpoint || '').trim() || (window.location.protocol.startsWith('http') ? '/api/prices' : '');
+      if (!endpoint) return null;
+      try {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}q=${encodeURIComponent(query)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && Array.isArray(data.listings) && data.listings.length > 0) {
+          return data;
+        }
+      } catch (err) {
+        // Fallback to local catalog/demo when offline
+      }
+      return null;
+    }
+
+    function updateDataModeBadge() {
+      const badge = document.getElementById('dataModeBadge');
+      if (!badge) return;
+      if (state.isLiveData) {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Exact Prices';
+        badge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
+      } else {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span> Demo Preview';
+        badge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-zinc-900/90 border border-gold/20 text-zinc-300';
+      }
+    }
+
+    async function runSearch(query) {
+      const q = (query || '').trim();
+      state.searchQuery = q;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (q) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      if (!q) {
+        state.isSimulated = false;
+        state.isLiveData = false;
+        state.activeProduct = getFilteredCatalog()[0] || PRODUCT_CATALOG[0];
+        updateDataModeBadge();
+        renderAll();
+        return;
+      }
+
+      // 1. Try Live Exact Price API first (when deployed on Vercel or custom endpoint is set)
+      const liveData = await fetchLivePricesFromApi(q);
+      if (liveData) {
+        state.activeProduct = {
+          id: 'live-' + hashString(q),
+          name: liveData.query || q,
+          shortName: q,
+          category: 'Live Search',
+          subtitle: `Exact live prices fetched across ${liveData.listings.length} verified stores`,
+          icon: 'check-circle-2',
+          listings: liveData.listings
+        };
+        state.isSimulated = false;
+        state.isLiveData = true;
+        updateDataModeBadge();
+        renderAll();
+        document.getElementById('comparisonSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      state.isLiveData = false;
+      updateDataModeBadge();
+
+      // 2. Match built-in catalog or generate category-aware demo comparison
+      const lower = q.toLowerCase();
+      const match = PRODUCT_CATALOG.find(p =>
+        p.name.toLowerCase().includes(lower) ||
+        p.shortName.toLowerCase().includes(lower) ||
+        p.category.toLowerCase().includes(lower) ||
+        p.subtitle.toLowerCase().includes(lower)
+      );
+
+      if (match) {
+        state.activeProduct = match;
+        state.isSimulated = false;
+      } else {
+        state.activeProduct = buildSimulatedProduct(q);
+        state.isSimulated = true;
+      }
+
+      renderAll();
+      document.getElementById('comparisonSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openAlertModal(product, bestTotal) {
+      document.getElementById('alertProductName').textContent = product.name;
+      document.getElementById('alertCurrentBest').textContent = `Current lowest price: ${formatINR(bestTotal)}`;
+      const suggested = state.priceAlerts[product.id] || Math.max(1, Math.round(bestTotal * 0.92));
+      document.getElementById('alertTargetInput').value = suggested;
+      openModal('alertModal');
+    }
+
+    function renderAll() {
+      renderCategoryTabs();
+      renderSmartFilterPills();
+      renderCatalogStrip();
+      renderComparison();
+      updateWatchlistBadge();
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuickChips();
+      renderAll();
+
+      // Search form
+      document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch(document.getElementById('searchInput').value);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        const clearBtn = document.getElementById('clearSearchBtn');
+        if (e.target.value.trim()) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      });
+
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        runSearch('');
+      });
+
+      // Brand reset
+      document.getElementById('brandResetBtn').addEventListener('click', () => {
+        state.activeCategory = 'All';
+        state.sortBy = 'price';
+        document.getElementById('sortSelect').value = 'price';
+        document.getElementById('searchInput').value = '';
+        runSearch('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Sort change
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderSmartFilterPills();
+        renderComparison();
+      });
+
+      // 10-Min Express Apps toggle
+      document.getElementById('expressToggleBtn').addEventListener('click', () => {
+        state.expressOnly = !state.expressOnly;
+        const btn = document.getElementById('expressToggleBtn');
+        if (state.expressOnly) {
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-gold text-obsidian shadow-md shadow-gold/25 transition';
+          showToast('Showing 10-min quick-commerce apps (Blinkit, Zepto, Instamart)');
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-surface/80 border border-gold/25 text-zinc-300 hover:border-gold/60 hover:text-gold-light transition';
+          showToast('Showing all apps & stores');
+        }
+        renderComparison();
+      });
+
+      // Bank Offer selector
+      document.getElementById('bankOfferSelect').addEventListener('change', (e) => {
+        state.bankOffer = e.target.value;
+        const offer = BANK_OFFERS[state.bankOffer];
+        if (offer && offer.pct > 0) {
+          showToast(`${offer.label} offer applied across eligible apps!`);
+        } else {
+          showToast('Bank card filter cleared');
+        }
+        renderComparison();
+      });
+
+      // Modals
+      document.getElementById('openWatchlistBtn').addEventListener('click', () => {
+        renderWatchlistModal();
+        openModal('watchlistModal');
+      });
+      document.getElementById('closeWatchlistBtn').addEventListener('click', () => closeModal('watchlistModal'));
+
+      function syncAffiliateInputs() {
+        document.getElementById('affAmazonInput').value = state.affiliateIds.amazon || '';
+        document.getElementById('affFlipkartInput').value = state.affiliateIds.flipkart || '';
+        document.getElementById('affUniversalInput').value = state.affiliateIds.universal || '';
+        document.getElementById('apiEndpointInput').value = state.apiEndpoint || '';
+        updateAffiliatePreview();
+      }
+
+      document.getElementById('saveApiEndpointBtn').addEventListener('click', () => {
+        const val = document.getElementById('apiEndpointInput').value.trim();
+        state.apiEndpoint = val;
+        try {
+          if (val) localStorage.setItem('aurum_api_endpoint', val);
+          else localStorage.removeItem('aurum_api_endpoint');
+        } catch (e) {}
+        showToast(val ? 'Live API endpoint saved! Try searching any product.' : 'Live API endpoint cleared.');
+      });
+
+      function updateAffiliatePreview() {
+        const amz = (document.getElementById('affAmazonInput').value || 'aurumdeals-21').trim();
+        const q = encodeURIComponent(state.activeProduct.shortName || 'iPhone 16 Pro');
+        document.getElementById('affiliateLinkPreview').textContent = `https://www.amazon.in/s?k=${q}&tag=${encodeURIComponent(amz)}`;
+      }
+
+      function switchPartnerTab(tab) {
+        const affBtn = document.getElementById('tabAffiliateBtn');
+        const apiBtn = document.getElementById('tabLiveApiBtn');
+        const affForm = document.getElementById('affiliateForm');
+        const apiPanel = document.getElementById('liveApiPanel');
+        if (tab === 'affiliate') {
+          affForm.classList.remove('hidden');
+          apiPanel.classList.add('hidden');
+          affBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-medium bg-gold/20 border border-gold/55 text-gold-light';
+          apiBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-medium bg-obsidian border border-zinc-800 text-zinc-400 hover:text-zinc-200';
+        } else {
+          affForm.classList.add('hidden');
+          apiPanel.classList.remove('hidden');
+          apiBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-medium bg-gold/20 border border-gold/55 text-gold-light';
+          affBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-medium bg-obsidian border border-zinc-800 text-zinc-400 hover:text-zinc-200';
+        }
+      }
+
+      document.getElementById('tabAffiliateBtn').addEventListener('click', () => switchPartnerTab('affiliate'));
+      document.getElementById('tabLiveApiBtn').addEventListener('click', () => switchPartnerTab('api'));
+
+      ['affAmazonInput', 'affFlipkartInput', 'affUniversalInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateAffiliatePreview);
+      });
+
+      document.getElementById('affiliateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.affiliateIds = {
+          amazon: document.getElementById('affAmazonInput').value.trim() || 'aurumdeals-21',
+          flipkart: document.getElementById('affFlipkartInput').value.trim() || 'aurumflip01',
+          universal: document.getElementById('affUniversalInput').value.trim() || 'aurum_partner'
+        };
+        persistState();
+        renderComparison();
+        closeModal('apiModal');
+        showToast('Your affiliate tracking links are now active on all stores!');
+      });
+
+      document.getElementById('openApiModalBtn').addEventListener('click', () => {
+        syncAffiliateInputs();
+        switchPartnerTab('affiliate');
+        openModal('apiModal');
+      });
+      document.getElementById('openApiFromBannerBtn').addEventListener('click', () => {
+        syncAffiliateInputs();
+        switchPartnerTab('api');
+        openModal('apiModal');
+      });
+      document.getElementById('closeApiModalBtn').addEventListener('click', () => closeModal('apiModal'));
+
+      document.getElementById('closeAlertModalBtn').addEventListener('click', () => closeModal('alertModal'));
+      document.getElementById('cancelAlertBtn').addEventListener('click', () => closeModal('alertModal'));
+
+      // Close modals on backdrop click
+      ['watchlistModal', 'apiModal', 'alertModal'].forEach(modalId => {
+        document.getElementById(modalId).addEventListener('click', (e) => {
+          if (e.target.id === modalId) closeModal(modalId);
+        });
+      });
+
+      // Price Alert submit
+      document.getElementById('alertForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const target = Number(document.getElementById('alertTargetInput').value);
+        if (target > 0) {
+          state.priceAlerts[state.activeProduct.id] = target;
+          persistState();
+          closeModal('alertModal');
+          renderComparison();
+          showToast(`Alert set! We'll track below ${formatINR(target)}`);
+        }
+      });
+
+      // Copy API code
+      document.getElementById('copyApiCodeBtn').addEventListener('click', () => {
+        const text = document.getElementById('apiCodeSnippet').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('API snippet copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(str) {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('API snippet copied to clipboard'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

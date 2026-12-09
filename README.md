@@ -7,3 +7,4 @@
    - Key: `SERPAPI_KEY`
    - Value: `<your SerpApi key>`
    Then redeploy once — every A-to-Z search will now fetch **100% exact live ₹ prices**!
+.
